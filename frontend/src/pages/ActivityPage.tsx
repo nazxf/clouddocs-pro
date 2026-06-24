@@ -65,7 +65,7 @@ export default function ActivityPage() {
                 const Icon = iconFor(log.action)
                 return (
                   <li key={log.id} className="flex items-center gap-3 p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary">
                       <Icon className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <Avatar className="h-7 w-7"><AvatarFallback className="text-[10px]">{initials(log.user?.name)}</AvatarFallback></Avatar>
@@ -75,9 +75,9 @@ export default function ActivityPage() {
                         <span className="text-muted-foreground">{log.action.replace(/_/g, ' ')}</span>
                         {log.document && <> <span className="font-medium">{log.document.title}</span></>}
                       </p>
-                      <p className="text-xs text-muted-foreground">{formatDateTime(log.created_at)}{log.ip_address ? ` · ${log.ip_address}` : ''}</p>
+                      <p className="registry">{formatDateTime(log.created_at)}{log.ip_address ? ` · ${log.ip_address}` : ''}</p>
                     </div>
-                    <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">{log.action.split('_')[0]}</Badge>
+                    <Badge variant="stamp" className="hidden shrink-0 sm:inline-flex">{log.action.split('_')[0]}</Badge>
                   </li>
                 )
               })}
@@ -86,7 +86,7 @@ export default function ActivityPage() {
 
           {meta && meta.last_page > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">Page {meta.current_page} of {meta.last_page} · {meta.total} entries</p>
+              <p className="registry">Page {meta.current_page} of {meta.last_page} · {meta.total} entries</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.last_page} onClick={() => setPage((p) => p + 1)}>Next</Button>

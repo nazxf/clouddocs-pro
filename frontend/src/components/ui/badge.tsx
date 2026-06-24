@@ -3,7 +3,7 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none',
+  'inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none',
   {
     variants: {
       variant: {
@@ -14,6 +14,8 @@ const badgeVariants = cva(
         warning: 'border-transparent bg-warning/10 text-[hsl(var(--warning))]',
         destructive: 'border-transparent bg-destructive/10 text-destructive',
         accent: 'border-transparent bg-accent/10 text-accent',
+        // Inked rubber-stamp — outlined, mono, weathered. Pair with a text color.
+        stamp: 'stamp border-current bg-transparent text-accent',
       },
     },
     defaultVariants: { variant: 'default' },

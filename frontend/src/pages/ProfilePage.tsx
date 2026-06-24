@@ -29,11 +29,11 @@ export default function ProfilePage() {
             <AvatarFallback>{initials(user.name)}</AvatarFallback>
           </Avatar>
           <div>
-            <h2 className="text-xl font-semibold">{user.name}</h2>
+            <h2 className="font-display text-xl font-bold">{user.name}</h2>
             <p className="text-muted-foreground">{user.email}</p>
             <div className="mt-2 flex items-center justify-center gap-2 sm:justify-start">
               <RoleBadge role={user.role} />
-              <Badge variant={user.status === 'active' ? 'success' : 'secondary'} className="capitalize">{user.status}</Badge>
+              <Badge variant="stamp" className={user.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{user.status}</Badge>
             </div>
           </div>
         </CardContent>
@@ -46,7 +46,7 @@ export default function ProfilePage() {
             {rows.map((r) => (
               <div key={r.label} className="flex items-center gap-3 py-3">
                 <r.icon className="h-4 w-4 text-muted-foreground" />
-                <dt className="w-40 text-sm text-muted-foreground">{r.label}</dt>
+                <dt className="registry w-40">{r.label}</dt>
                 <dd className="text-sm font-medium">{r.value}</dd>
               </div>
             ))}

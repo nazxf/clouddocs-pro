@@ -15,7 +15,7 @@ class StoreDocumentRequest extends FormRequest
 
     public function rules(): array
     {
-        $maxKb = config('clouddocs.max_file_size_kb');
+        $maxKb = (int) $this->user()->organization->setting('max_file_size_kb');
 
         return [
             'file'        => [
@@ -33,9 +33,11 @@ class StoreDocumentRequest extends FormRequest
 
     public function messages(): array
     {
+        $maxKb = (int) $this->user()->organization->setting('max_file_size_kb');
+
         return [
             'file.mimes' => 'Unsupported file type. Allowed: ' . implode(', ', config('clouddocs.allowed_extensions')) . '.',
-            'file.max'   => 'File is too large. Maximum size is ' . round(config('clouddocs.max_file_size_kb') / 1024) . ' MB.',
+            'file.max'   => 'File is too large. Maximum size is ' . round($maxKb / 1024) . ' MB.',
         ];
     }
 }

@@ -60,13 +60,13 @@ export default function SharedPage() {
                             {doc.title}
                           </Link>
                           {/* ponytail: access level matters most — surface it on mobile where its column hides */}
-                          {grant && <Badge variant="secondary" className="mt-1 capitalize sm:hidden">{grant}</Badge>}
+                          {grant && <Badge variant="stamp" className="mt-1 text-primary sm:hidden">{grant}</Badge>}
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell text-sm text-muted-foreground">{doc.owner?.name ?? '—'}</TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      {grant ? <Badge variant="secondary" className="capitalize">{grant}</Badge> : '—'}
+                      {grant ? <Badge variant="stamp" className="text-primary">{grant}</Badge> : '—'}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">{formatDate(doc.updated_at)}</TableCell>
                     <TableCell><DocumentActions doc={doc} variant="default" /></TableCell>

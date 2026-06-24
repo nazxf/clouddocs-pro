@@ -19,56 +19,55 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      {/* Brand / marketing side */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#020617] p-12 text-white lg:flex">
-        <div className="bg-grid absolute inset-0 opacity-[0.07]" />
-        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
-        <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
+      {/* Brand / marketing side — ink-navy archive */}
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-[hsl(210_51%_8%)] p-12 text-[hsl(210_38%_91%)] lg:flex">
+        <div className="bg-ledger absolute inset-0 opacity-[0.4]" />
 
-        <Link to="/" className="relative flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
+        <Link to="/" className="relative flex items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[hsl(38_62%_54%)] text-[hsl(210_51%_8%)]">
             <Cloud className="h-6 w-6" />
           </div>
-          <span className="text-lg font-semibold">CloudDocs Pro</span>
+          <span className="font-display text-lg font-bold tracking-tight">CloudDocs Pro</span>
         </Link>
 
         <div className="relative space-y-8">
           <div>
-            <h2 className="text-3xl font-semibold leading-tight">
+            <span className="eyebrow">Records registry</span>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight">
               The secure home for your<br />organization&apos;s documents.
             </h2>
-            <p className="mt-3 max-w-md text-slate-400">
+            <p className="mt-3 max-w-md text-[hsl(210_16%_60%)]">
               Store, share, and collaborate on files with the control and visibility your team needs.
             </p>
           </div>
           <div className="space-y-5">
             {FEATURES.map((f) => (
               <div key={f.title} className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                  <f.icon className="h-5 w-5 text-accent" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/5 ring-1 ring-white/10">
+                  <f.icon className="h-5 w-5 text-[hsl(38_62%_54%)]" />
                 </div>
                 <div>
                   <p className="font-medium">{f.title}</p>
-                  <p className="text-sm text-slate-400">{f.desc}</p>
+                  <p className="text-sm text-[hsl(210_16%_60%)]">{f.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="relative text-xs text-slate-500">© {new Date().getFullYear()} CloudDocs Pro. All rights reserved.</p>
+        <p className="registry relative">© {new Date().getFullYear()} CloudDocs Pro · All rights reserved</p>
       </div>
 
       {/* Form side */}
       <div className="flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-sm">
-          <Link to="/" className="mb-8 flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <Link to="/" className="mb-8 flex items-center gap-2.5 lg:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <Cloud className="h-5 w-5" />
             </div>
-            <span className="font-semibold">CloudDocs Pro</span>
+            <span className="font-display font-bold tracking-tight">CloudDocs Pro</span>
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>

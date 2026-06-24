@@ -33,7 +33,7 @@ export default function SettingsPage() {
                 key={o.value}
                 onClick={() => setTheme(o.value)}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-xl border-2 p-5 transition-colors',
+                  'flex flex-col items-center gap-2 rounded-lg border-2 p-5 transition-colors',
                   theme === o.value ? 'border-primary bg-primary/5' : 'hover:bg-secondary',
                 )}
               >

@@ -34,7 +34,7 @@ class VersionController extends Controller
     {
         $this->authorize('version', $document);
 
-        $maxKb = config('clouddocs.max_file_size_kb');
+        $maxKb = (int) $request->user()->organization->setting('max_file_size_kb');
         $request->validate([
             'file'  => ['required', 'file', "max:{$maxKb}", 'mimes:' . implode(',', config('clouddocs.allowed_extensions'))],
             'notes' => ['nullable', 'string', 'max:500'],

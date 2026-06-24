@@ -38,7 +38,7 @@ export default function FoldersPage() {
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
         </div>
       ) : isError ? (
         <ErrorState message="Could not load folders." onRetry={() => refetch()} />
@@ -69,11 +69,11 @@ export default function FoldersPage() {
                   </DropdownMenu>
                 </div>
                 <button onClick={() => navigate(`/documents?folder_id=${f.id}`)} className="flex w-full flex-col items-start text-left">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-accent/10 text-accent">
                     <Folder className="h-6 w-6" />
                   </div>
-                  <p className="mt-3 truncate font-medium">{f.name}</p>
-                  <p className="text-xs text-muted-foreground">{f.documents_count ?? 0} document{f.documents_count === 1 ? '' : 's'}</p>
+                  <p className="mt-3 w-full truncate font-medium">{f.name}</p>
+                  <p className="registry">{f.documents_count ?? 0} document{f.documents_count === 1 ? '' : 's'}</p>
                 </button>
               </CardContent>
             </Card>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -12,7 +12,7 @@ import { initials } from '@/lib/utils'
 import { ROLE_LABELS } from '@/lib/permissions'
 import { useAuth } from '@/app/auth'
 import type { Role, User } from '@/types'
-import { PageHeader, EmptyState, ErrorState, TableSkeleton, RoleBadge } from '@/components/shared'
+import { PageHeader, EmptyState, ErrorState, TableSkeleton, RoleBadge, Pagination } from '@/components/shared'
 import { ConfirmDelete } from '@/components/document-list'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -40,11 +40,14 @@ export default function UsersPage() {
   const { user: me } = useAuth()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('all')
+  const [page, setPage] = useState(1)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [deleting, setDeleting] = useState<User | null>(null)
+  useEffect(() => setPage(1), [search, role])
   const { data, isLoading, isError, refetch } = useUsers({
     search: search || undefined,
     role: role === 'all' ? undefined : role,
+    page,
   })
   const { updateRole, disable, remove } = useUserMutations()
   const users = data?.data ?? []
@@ -100,14 +103,14 @@ export default function UsersPage() {
                           {/* ponytail: role/status columns hide on mobile — show them inline here */}
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:hidden">
                             <RoleBadge role={u.role} />
-                            <Badge variant={u.status === 'active' ? 'success' : u.status === 'invited' ? 'warning' : 'secondary'} className="capitalize">{u.status}</Badge>
+                            <Badge variant="stamp" className={u.status === 'active' ? 'text-success' : u.status === 'invited' ? 'text-[hsl(var(--warning))]' : 'text-muted-foreground'}>{u.status}</Badge>
                           </div>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell"><RoleBadge role={u.role} /></TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <Badge variant={u.status === 'active' ? 'success' : u.status === 'invited' ? 'warning' : 'secondary'} className="capitalize">
+                      <Badge variant="stamp" className={u.status === 'active' ? 'text-success' : u.status === 'invited' ? 'text-[hsl(var(--warning))]' : 'text-muted-foreground'}>
                         {u.status}
                       </Badge>
                     </TableCell>
@@ -145,6 +148,10 @@ export default function UsersPage() {
             </TableBody>
           </Table>
         </Card>
+      )}
+
+      {!isLoading && !isError && users.length > 0 && (
+        <Pagination meta={data?.meta} page={page} onPage={setPage} />
       )}
 
       <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} />

@@ -17,7 +17,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Progress } from '@/components/ui/progress'
 
-const PIE_COLORS = ['#2563EB', '#14B8A6', '#F59E0B', '#EF4444', '#8B5CF6', '#10B981', '#64748B']
+// Ink & Index palette — prussian, brass, forest, oxblood, steel, sepia, slate.
+const PIE_COLORS = ['#15324F', '#C08A2D', '#2F7D5B', '#A23B2E', '#4A82B0', '#7C6F58', '#9AA7B2']
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -43,7 +44,7 @@ export default function DashboardPage() {
       {/* Stats */}
       {stats.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
         </div>
       ) : stats.isError ? (
         <ErrorState message="Could not load dashboard stats." onRetry={() => stats.refetch()} />
@@ -70,8 +71,8 @@ export default function DashboardPage() {
                 <AreaChart data={charts.data.upload_trend} margin={{ left: -20, right: 8, top: 8 }}>
                   <defs>
                     <linearGradient id="up" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#C08A2D" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#C08A2D" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
@@ -80,7 +81,7 @@ export default function DashboardPage() {
                   <Tooltip
                     contentStyle={{ borderRadius: 12, border: '1px solid hsl(var(--border))', background: 'hsl(var(--background))' }}
                   />
-                  <Area type="monotone" dataKey="uploads" stroke="#2563EB" strokeWidth={2} fill="url(#up)" />
+                  <Area type="monotone" dataKey="uploads" stroke="#C08A2D" strokeWidth={2} fill="url(#up)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -131,7 +132,7 @@ export default function DashboardPage() {
         <Card>
           <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent/10 text-accent">
                 <HardDrive className="h-5 w-5" />
               </div>
               <div>
@@ -171,7 +172,7 @@ export default function DashboardPage() {
                         <Icon className={`h-5 w-5 shrink-0 ${color}`} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{doc.title}</p>
-                          <p className="text-xs text-muted-foreground">{formatBytes(doc.file_size)} · {formatDate(doc.updated_at)}</p>
+                          <p className="registry">DOC-{String(doc.id).padStart(5, '0')} · {formatBytes(doc.file_size)} · {formatDate(doc.updated_at)}</p>
                         </div>
                       </Link>
                     </li>

@@ -16,7 +16,8 @@ class InviteUserRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email', 'max:255'],
-            'role'  => ['required', Rule::in(['admin', 'manager', 'staff', 'viewer'])],
+            // Optional: when omitted, the org's configured default_role is used.
+            'role'  => ['nullable', Rule::in(['admin', 'manager', 'staff', 'viewer'])],
         ];
     }
 }

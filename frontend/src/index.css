@@ -1,56 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   Ink & Index — a records office, in pixels.
+   Prussian ink + brass on paper white. Crisp corners, ledger
+   rules, monospace registry codes. Dark = ink-navy archive.
+   ============================================================ */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 173 80% 40%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 160 84% 39%;
-    --warning: 38 92% 50%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 0.75rem;
+    /* paper / ink */
+    --background: 40 33% 97%;        /* #FAF9F6 paper */
+    --foreground: 218 24% 11%;       /* #14181F ink   */
+    --card: 40 33% 99%;
+    --card-foreground: 218 24% 11%;
+    --popover: 40 33% 99%;
+    --popover-foreground: 218 24% 11%;
+
+    /* prussian ink — primary */
+    --primary: 207 58% 21%;          /* #15324F */
+    --primary-foreground: 40 33% 97%;
+
+    /* warm neutrals */
+    --secondary: 42 22% 92%;
+    --secondary-foreground: 207 40% 18%;
+    --muted: 42 20% 92%;
+    --muted-foreground: 215 12% 38%;
+
+    /* brass — accent / index tabs */
+    --accent: 38 63% 46%;            /* #C08A2D */
+    --accent-foreground: 40 33% 97%;
+
+    /* oxblood stamp — destructive */
+    --destructive: 7 56% 41%;        /* #A23B2E */
+    --destructive-foreground: 40 33% 97%;
+
+    /* forest seal — success / brass warning */
+    --success: 152 46% 33%;          /* #2F7D5B */
+    --warning: 38 63% 46%;
+
+    --border: 40 16% 85%;
+    --input: 40 16% 85%;
+    --ring: 207 58% 21%;
+    --radius: 0.375rem;              /* crisp, file-folder corners */
   }
 
   .dark {
-    --background: 222 71% 5%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 173 80% 40%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 160 84% 39%;
-    --warning: 38 92% 50%;
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 60%;
+    --background: 210 51% 8%;         /* ink-navy archive */
+    --foreground: 210 38% 91%;
+    --card: 209 44% 12%;
+    --card-foreground: 210 38% 91%;
+    --popover: 209 44% 12%;
+    --popover-foreground: 210 38% 91%;
+
+    --primary: 205 52% 58%;          /* steel-blue, lifted off navy */
+    --primary-foreground: 210 51% 8%;
+
+    --secondary: 209 34% 17%;
+    --secondary-foreground: 210 38% 91%;
+    --muted: 209 34% 17%;
+    --muted-foreground: 210 16% 60%;
+
+    --accent: 38 62% 54%;            /* brass, brightened */
+    --accent-foreground: 210 51% 8%;
+
+    --destructive: 7 58% 54%;
+    --destructive-foreground: 210 51% 8%;
+
+    --success: 152 42% 46%;
+    --warning: 38 62% 54%;
+
+    --border: 209 30% 21%;
+    --input: 209 30% 21%;
+    --ring: 205 52% 58%;
   }
 }
 
@@ -60,18 +84,72 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'rlig' 1, 'calt' 1;
+    font-feature-settings: 'cv05' 1, 'ss01' 1, 'calt' 1;
+  }
+  /* Display headings: Archivo, set wide and tight like a stamped dossier header. */
+  .font-display {
+    font-family: 'Archivo', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  /* Registry codes: mono, spaced, quiet. DOC-00428 · PDF · 2.4MB · v3 */
+  .registry {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  /* Eyebrow label: small wide caps, brass. */
+  .eyebrow {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: hsl(var(--accent));
   }
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 9999px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
 
+/* Ledger ruling — faint horizontal lines, like an accounts book. */
+.bg-ledger {
+  background-image: linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+  background-size: 100% 2.25rem;
+}
+
+/* Drafting grid (kept for textured panels). */
 .bg-grid {
   background-image:
     linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
     linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-size: 48px 48px;
+}
+
+/* Index tab — the signature. A small label clipped into a folder tab. */
+.index-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.875rem;
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  border-radius: 0.375rem 0.375rem 0 0;
+  clip-path: polygon(0 100%, 0 0.5rem, 0.5rem 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%);
+}
+
+/* Stamp badge — an inked, slightly-weathered rubber stamp. */
+.stamp {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1.5px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.4;
 }

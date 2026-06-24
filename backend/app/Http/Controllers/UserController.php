@@ -55,10 +55,13 @@ class UserController extends Controller
 
     public function invite(InviteUserRequest $request): JsonResponse
     {
+        // Fall back to the org's configured default role when none is supplied.
+        $role = $request->role ?: $request->user()->organization->setting('default_role', 'staff');
+
         $invitation = Invitation::create([
             'organization_id' => $request->user()->organization_id,
             'email'           => $request->email,
-            'role'            => $request->role,
+            'role'            => $role,
             'invited_by'      => $request->user()->id,
             'token'           => Str::random(48),
             'status'          => 'pending',
@@ -66,7 +69,7 @@ class UserController extends Controller
         ]);
 
         $this->activity->log($request->user(), 'user_invited', null, null, [
-            'email' => $request->email, 'role' => $request->role,
+            'email' => $request->email, 'role' => $role,
         ]);
 
         // ponytail: invite link returned in response; wire real mail when SMTP is configured.

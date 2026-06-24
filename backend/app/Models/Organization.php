@@ -37,4 +37,15 @@ class Organization extends Model
     {
         return (int) $this->documents()->where('is_deleted', false)->sum('file_size');
     }
+
+    /**
+     * Read an effective org setting, falling back to the clouddocs config default.
+     * Admin-configured values live in the `settings` JSON column.
+     */
+    public function setting(string $key, mixed $default = null): mixed
+    {
+        $settings = $this->settings ?? [];
+
+        return $settings[$key] ?? config("clouddocs.{$key}", $default);
+    }
 }

@@ -8,6 +8,7 @@ import LandingPage from '@/pages/LandingPage'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
+import ResetPasswordPage from '@/pages/ResetPasswordPage'
 import DashboardPage from '@/pages/DashboardPage'
 import DocumentsPage from '@/pages/DocumentsPage'
 import DocumentDetailPage from '@/pages/DocumentDetailPage'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
   { path: '/login', element: <PublicOnly><LoginPage /></PublicOnly> },
   { path: '/register', element: <PublicOnly><RegisterPage /></PublicOnly> },
   { path: '/forgot-password', element: <PublicOnly><ForgotPasswordPage /></PublicOnly> },
+  { path: '/reset-password', element: <PublicOnly><ResetPasswordPage /></PublicOnly> },
   {
     element: <ProtectedRoute />,
     children: [

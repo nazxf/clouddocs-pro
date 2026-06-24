@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   MoreHorizontal, Download, Share2, Pencil, Trash2, Star, Eye, RotateCcw,
@@ -16,7 +16,7 @@ import { useAuth } from '@/app/auth'
 import { api, toastError } from '@/lib/api'
 import { renameSchema, type RenameValues } from '@/schemas'
 import type { DocumentItem } from '@/types'
-import { PageHeader, EmptyState, ErrorState, TableSkeleton } from '@/components/shared'
+import { PageHeader, EmptyState, ErrorState, TableSkeleton, Pagination } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -39,6 +39,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Label } from '@/components/ui/label'
 import { ShareDialog } from '@/components/share-dialog'
+
+/** Registry code — every record gets a stable catalog number, archive-style. */
+const docCode = (id: number | string) => `DOC-${String(id).padStart(5, '0')}`
 
 const TYPE_OPTIONS = ['all', 'pdf', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'txt', 'csv']
 const SORT_OPTIONS = [
@@ -73,6 +76,10 @@ export function DocumentListView({
   const [type, setType] = useState('all')
   const [sort, setSort] = useState('updated_at:desc')
   const [view, setView] = useState<'list' | 'grid'>('list')
+  const [page, setPage] = useState(1)
+
+  // Filters narrow the result set — jump back to page 1 so we don't land past the last page.
+  useEffect(() => setPage(1), [search, type, sort])
 
   const [sortField, direction] = sort.split(':') as [string, 'asc' | 'desc']
   const filters: DocumentFilters = {
@@ -81,6 +88,7 @@ export function DocumentListView({
     type: type === 'all' ? undefined : type,
     sort: sortField,
     direction,
+    page,
   }
   const { data, isLoading, isError, refetch, isFetching } = useDocuments(filters)
   const docs = data?.data ?? []
@@ -169,6 +177,10 @@ export function DocumentListView({
           </Table>
         </Card>
       )}
+
+      {!isLoading && !isError && docs.length > 0 && (
+        <Pagination meta={data?.meta} page={page} onPage={setPage} />
+      )}
     </div>
   )
 }
@@ -204,9 +216,9 @@ function DocumentRow({ doc, variant }: { doc: DocumentItem; variant: 'default' |
               </Link>
             )}
             <div className="flex items-center gap-1.5">
-              <span className="text-xs uppercase text-muted-foreground">{doc.file_type}</span>
+              <span className="registry">{docCode(doc.id)} · {doc.file_type}</span>
               {/* ponytail: surface size/date inline on mobile where their columns are hidden */}
-              <span className="text-xs text-muted-foreground sm:hidden">· {formatBytes(doc.file_size)} · {formatDate(doc.updated_at)}</span>
+              <span className="registry sm:hidden">· {formatBytes(doc.file_size)} · {formatDate(doc.updated_at)}</span>
               {doc.visibility === 'organization' && <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">Org</Badge>}
               {doc.is_favorite && <Star className="h-3 w-3 fill-warning text-warning" />}
             </div>
@@ -228,20 +240,20 @@ function DocumentGridCard({ doc, variant }: { doc: DocumentItem; variant: 'defau
       <div className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100">
         <DocumentActions doc={doc} variant={variant} />
       </div>
-      <div className={cn('flex h-12 w-12 items-center justify-center rounded-xl bg-secondary', color)}>
+      <div className={cn('flex h-12 w-12 items-center justify-center rounded-md bg-secondary', color)}>
         <Icon className="h-6 w-6" />
       </div>
       <div className="mt-3 min-w-0 flex-1">
         {variant === 'trash' ? (
           <p className="truncate font-medium">{doc.title}</p>
         ) : (
-          <Link to={`/documents/${doc.id}`} className="truncate font-medium hover:text-primary">{doc.title}</Link>
+          <Link to={`/documents/${doc.id}`} className="block truncate font-medium hover:text-primary">{doc.title}</Link>
         )}
         <p className="mt-0.5 text-xs text-muted-foreground">{formatBytes(doc.file_size)} · {formatDate(doc.updated_at)}</p>
       </div>
-      <div className="mt-3 flex items-center gap-1.5">
-        <span className="text-xs uppercase text-muted-foreground">{doc.file_type}</span>
-        {doc.is_favorite && <Star className="h-3 w-3 fill-warning text-warning" />}
+      <div className="mt-3 flex items-center gap-1.5 border-t border-dashed pt-2">
+        <span className="registry">{docCode(doc.id)} · {doc.file_type}</span>
+        {doc.is_favorite && <Star className="ml-auto h-3 w-3 fill-warning text-warning" />}
       </div>
     </Card>
   )

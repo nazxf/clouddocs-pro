@@ -37,6 +37,7 @@ export default function DocumentDetailPage() {
   const [preview, setPreview] = useState<string | null>(null)
   const versionInput = useRef<HTMLInputElement>(null)
   const [uploadingVersion, setUploadingVersion] = useState(false)
+  const [versionNotes, setVersionNotes] = useState('')
 
   // Prefix match: useDocument keys on the raw (string) route param, so don't coerce to Number here.
   const invalidate = () => qc.invalidateQueries({ queryKey: ['document'] })
@@ -76,9 +77,11 @@ export default function DocumentDetailPage() {
     setUploadingVersion(true)
     const form = new FormData()
     form.append('file', file)
+    if (versionNotes.trim()) form.append('notes', versionNotes.trim())
     try {
       await api.post(`/documents/${id}/versions`, form, { headers: { 'Content-Type': 'multipart/form-data' } })
       toast.success('New version uploaded')
+      setVersionNotes('')
       invalidate()
     } catch (e) {
       toastError(e)
@@ -96,17 +99,14 @@ export default function DocumentDetailPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
-          <div className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-secondary', color)}>
+          <div className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-secondary', color)}>
             <Icon className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{doc.title}</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="uppercase">{doc.file_type}</span>
-              <span>·</span>
-              <span>{formatBytes(doc.file_size)}</span>
-              <span>·</span>
-              <span>v{doc.current_version}</span>
+            <span className="eyebrow">DOC-{String(doc.id).padStart(5, '0')}</span>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight">{doc.title}</h1>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <span className="registry">{doc.file_type} · {formatBytes(doc.file_size)} · v{doc.current_version}</span>
               <Badge variant={doc.visibility === 'organization' ? 'accent' : 'secondary'} className="gap-1">
                 {doc.visibility === 'organization' ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                 {doc.visibility === 'organization' ? 'Organization' : 'Private'}
@@ -211,6 +211,14 @@ export default function DocumentDetailPage() {
               {can(doc, 'version') && (
                 <>
                   <input ref={versionInput} type="file" hidden onChange={(e) => { if (e.target.files?.[0]) uploadVersion(e.target.files[0]); e.target.value = '' }} />
+                  <Textarea
+                    rows={2}
+                    maxLength={500}
+                    placeholder="Version notes (optional) — what changed?"
+                    value={versionNotes}
+                    onChange={(e) => setVersionNotes(e.target.value)}
+                    disabled={uploadingVersion}
+                  />
                   <Button variant="outline" className="w-full" disabled={uploadingVersion} onClick={() => versionInput.current?.click()}>
                     {uploadingVersion ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} Upload new version
                   </Button>
@@ -220,15 +228,16 @@ export default function DocumentDetailPage() {
                 <ul className="divide-y rounded-lg border">
                   {doc.versions.slice().sort((a, b) => b.version_number - a.version_number).map((v) => (
                     <li key={v.id} className="flex items-center gap-3 p-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-xs font-semibold">v{v.version_number}</div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary font-mono text-xs font-semibold">v{v.version_number}</div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{v.file_name}</p>
                         <p className="text-xs text-muted-foreground">
                           {formatBytes(v.file_size)} · {v.uploaded_by?.name ?? 'Unknown'} · {relativeTime(v.created_at)}
                         </p>
+                        {v.notes && <p className="mt-0.5 truncate text-xs italic text-muted-foreground">{v.notes}</p>}
                       </div>
                       {v.is_current ? (
-                        <Badge variant="success">Current</Badge>
+                        <Badge variant="stamp" className="text-success">Current</Badge>
                       ) : can(doc, 'version') ? (
                         <Button variant="ghost" size="sm" onClick={() => restoreVersion.mutate(v.id)}>
                           <RotateCcw className="h-4 w-4" /> Restore
@@ -289,7 +298,7 @@ export default function DocumentDetailPage() {
             </CardHeader>
             <CardContent className="flex flex-wrap gap-1.5">
               {doc.abilities.length > 0 ? (
-                doc.abilities.map((a) => <Badge key={a} variant="outline" className="capitalize">{a}</Badge>)
+                doc.abilities.map((a) => <Badge key={a} variant="stamp" className="text-primary">{a}</Badge>)
               ) : (
                 <span className="text-sm text-muted-foreground">View only</span>
               )}
@@ -314,8 +323,8 @@ export default function DocumentDetailPage() {
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{children}</span>
+      <span className="registry shrink-0 pt-0.5">{label}</span>
+      <span className="text-right text-sm font-medium">{children}</span>
     </div>
   )
 }

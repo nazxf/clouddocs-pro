@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { Paginated, Role, User } from '@/types'
 
-export function useUsers(filters: { search?: string; role?: string; status?: string } = {}) {
+export function useUsers(filters: { search?: string; role?: string; status?: string; page?: number } = {}) {
   return useQuery({
     queryKey: ['users', filters],
     queryFn: async () => (await api.get<Paginated<User>>('/admin/users', { params: filters })).data,

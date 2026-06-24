@@ -19,7 +19,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // Restrict to the SPA origin(s). Override with a comma-separated CORS_ALLOWED_ORIGINS
+    // for multiple/prod origins; otherwise fall back to FRONTEND_URL, then local dev.
+    'allowed_origins' => array_filter(explode(',', env(
+        'CORS_ALLOWED_ORIGINS',
+        env('FRONTEND_URL', 'http://localhost:5173') . ',http://127.0.0.1:5173'
+    ))),
 
     'allowed_origins_patterns' => [],
 

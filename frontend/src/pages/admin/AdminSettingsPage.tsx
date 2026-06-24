@@ -78,7 +78,7 @@ function GeneralTab() {
     onError: (e) => toastError(e),
   })
 
-  if (isLoading) return <Skeleton className="h-80 w-full rounded-xl" />
+  if (isLoading) return <Skeleton className="h-80 w-full rounded-lg" />
   if (isError || !data) return <ErrorState message="Could not load settings." onRetry={() => refetch()} />
 
   return (
@@ -155,7 +155,7 @@ function StorageTab() {
     queryFn: async () => (await api.get<StorageData>('/admin/storage')).data,
   })
 
-  if (isLoading) return <Skeleton className="h-80 w-full rounded-xl" />
+  if (isLoading) return <Skeleton className="h-80 w-full rounded-lg" />
   if (isError || !data) return <ErrorState message="Could not load storage data." onRetry={() => refetch()} />
 
   const pct = Math.min(100, Math.round((data.used / data.limit) * 100))

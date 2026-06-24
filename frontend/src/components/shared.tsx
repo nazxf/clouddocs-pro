@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {children && <div className="flex items-center gap-2">{children}</div>}
@@ -44,7 +44,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center',
+        'flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center',
         className,
       )}
     >
@@ -75,7 +75,7 @@ export function ErrorState({
   onRetry?: () => void
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 py-16 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 py-16 text-center">
       <AlertTriangle className="h-7 w-7 text-destructive" />
       <p className="text-sm text-muted-foreground">{message}</p>
       {onRetry && (
@@ -83,6 +83,27 @@ export function ErrorState({
           Try again
         </Button>
       )}
+    </div>
+  )
+}
+
+export function Pagination({
+  meta,
+  page,
+  onPage,
+}: {
+  meta?: { current_page: number; last_page: number; total: number }
+  page: number
+  onPage: (p: number) => void
+}) {
+  if (!meta || meta.last_page <= 1) return null
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p className="registry">Page {meta.current_page} of {meta.last_page} · {meta.total} total</p>
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>
+        <Button variant="outline" size="sm" disabled={page >= meta.last_page} onClick={() => onPage(page + 1)}>Next</Button>
+      </div>
     </div>
   )
 }
@@ -120,12 +141,12 @@ export function StatCard({
   return (
     <Card>
       <CardContent className="flex items-center gap-4 p-5">
-        <div className={cn('flex h-12 w-12 items-center justify-center rounded-xl', accents[accent])}>
+        <div className={cn('flex h-12 w-12 items-center justify-center rounded-md', accents[accent])}>
           <Icon className="h-6 w-6" />
         </div>
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="truncate text-2xl font-semibold tracking-tight">{value}</p>
+          <p className="registry">{label}</p>
+          <p className="truncate font-display text-2xl font-bold tracking-tight">{value}</p>
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
       </CardContent>
@@ -133,21 +154,22 @@ export function StatCard({
   )
 }
 
-const ROLE_VARIANTS: Record<Role, 'default' | 'accent' | 'secondary' | 'success' | 'warning'> = {
-  super_admin: 'default',
-  admin: 'accent',
-  manager: 'success',
-  staff: 'secondary',
-  viewer: 'warning',
+// Inked stamp per role — border follows the text color (.stamp uses border-current).
+const ROLE_INK: Record<Role, string> = {
+  super_admin: 'text-primary',
+  admin: 'text-accent',
+  manager: 'text-success',
+  staff: 'text-muted-foreground',
+  viewer: 'text-[hsl(var(--warning))]',
 }
 
 export function RoleBadge({ role }: { role: Role }) {
-  return <Badge variant={ROLE_VARIANTS[role]}>{ROLE_LABELS[role]}</Badge>
+  return <Badge variant="stamp" className={ROLE_INK[role]}>{ROLE_LABELS[role]}</Badge>
 }
 
 export function PermissionBadge({ permission }: { permission: Permission }) {
   return (
-    <Badge variant={permission === 'owner' ? 'default' : 'secondary'} className="capitalize">
+    <Badge variant="stamp" className={permission === 'owner' ? 'text-primary' : 'text-muted-foreground'}>
       {permission}
     </Badge>
   )

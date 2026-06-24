@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
@@ -41,6 +43,8 @@ export default function UploadPage() {
   const [queue, setQueue] = useState<QueueItem[]>([])
   const [folderId, setFolderId] = useState<string>('none')
   const [visibility, setVisibility] = useState<'private' | 'organization'>('private')
+  const [description, setDescription] = useState('')
+  const [tagsInput, setTagsInput] = useState('')
   const [uploading, setUploading] = useState(false)
 
   if (!canUpload(user)) {
@@ -83,6 +87,7 @@ export default function UploadPage() {
   const startUpload = async () => {
     const pending = queue.filter((i) => i.status === 'queued' || i.status === 'error')
     if (!pending.length) return
+    const tags = tagsInput.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 20)
     setUploading(true)
     let success = 0
 
@@ -93,6 +98,8 @@ export default function UploadPage() {
       form.append('title', item.file.name.replace(/\.[^.]+$/, ''))
       form.append('visibility', visibility)
       if (folderId !== 'none') form.append('folder_id', folderId)
+      if (description.trim()) form.append('description', description.trim())
+      tags.forEach((t) => form.append('tags[]', t))
 
       try {
         await api.post('/documents', form, {
@@ -134,7 +141,7 @@ export default function UploadPage() {
             onDrop={onDrop}
             onClick={() => inputRef.current?.click()}
             className={cn(
-              'flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed py-16 text-center transition-colors',
+              'flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed py-16 text-center transition-colors',
               dragging ? 'border-primary bg-primary/5' : 'hover:border-primary/50 hover:bg-secondary/40',
             )}
           >
@@ -216,6 +223,27 @@ export default function UploadPage() {
                     <SelectItem value="organization">Organization — everyone can view</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="upload-description">Description <span className="text-muted-foreground">(optional)</span></Label>
+                <Textarea
+                  id="upload-description"
+                  rows={3}
+                  maxLength={2000}
+                  placeholder="What's in these files?"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="upload-tags">Tags <span className="text-muted-foreground">(optional)</span></Label>
+                <Input
+                  id="upload-tags"
+                  placeholder="contract, q3, finance"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                />
+                <p className="registry">Comma-separated · up to 20</p>
               </div>
               <Button
                 className="w-full"
